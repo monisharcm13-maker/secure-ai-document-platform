@@ -1,0 +1,286 @@
+
+/* =========================
+   GENERAL STYLING
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fb;
+    color: #1e293b;
+}
+
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background-color: white;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+nav a {
+    text-decoration: none;
+    color: #334155;
+    margin: 0 15px;
+}
+
+nav a:hover {
+    color: #2563eb;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 12px 22px;
+    font-size: 15px;
+}
+
+.login-btn,
+.upload-btn {
+    background-color: #2563eb;
+    color: white;
+}
+
+.login-btn:hover,
+.upload-btn:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* =========================
+   HERO SECTION
+========================= */
+
+.hero {
+    text-align: center;
+    padding: 100px 20px;
+    background-color: #eaf1ff;
+}
+
+.tagline {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin: 20px 0;
+}
+
+.hero-description {
+    font-size: 18px;
+    color: #64748b;
+    max-width: 600px;
+    margin: 0 auto 25px;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   DOCUMENT UPLOAD
+========================= */
+
+.upload-section {
+    margin-top: 25px;
+}
+
+.upload-btn {
+    font-size: 16px;
+    padding: 15px 30px;
+}
+
+#fileName {
+    margin-top: 18px;
+    font-size: 15px;
+    color: #334155;
+    font-weight: 500;
+}
+
+
+/* =========================
+   FEATURES SECTION
+========================= */
+
+.features {
+    padding: 70px 8%;
+    text-align: center;
+}
+
+.features h2,
+.about h2 {
+    font-size: 30px;
+    margin-bottom: 35px;
+}
+
+.feature-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.feature-card {
+    background-color: white;
+    padding: 30px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.feature-card h3 {
+    margin-bottom: 15px;
+    color: #2563eb;
+}
+
+.feature-card p {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   ABOUT SECTION
+========================= */
+
+.about {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: white;
+}
+
+.about p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background-color: #1e293b;
+    color: white;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    nav {
+        width: 100%;
+        text-align: center;
+    }
+
+    nav a {
+        margin: 0 8px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .feature-container {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* DOCUMENT MANAGEMENT CARD */
+
+.document-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    max-width: 550px;
+    margin: 30px auto 0;
+    padding: 20px;
+
+    background-color: white;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+
+    text-align: left;
+}
+
+.document-icon {
+    background-color: #fee2e2;
+    color: #dc2626;
+
+    padding: 15px;
+    border-radius: 8px;
+
+    font-weight: bold;
+}
+
+.document-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.document-details h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.document-details p {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.remove-btn {
+    background-color: #fee2e2;
+    color: #dc2626;
+    padding: 10px 15px;
+}
+
+.remove-btn:hover {
+    background-color: #fecaca;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 500px) {
+    .document-card {
+        flex-wrap: wrap;
+    }
+}
+

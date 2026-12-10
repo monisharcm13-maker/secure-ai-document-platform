@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Secure AI Document Platform</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">DocuMind AI</div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <button class="login-btn" id="loginBtn">
+            Login
+        </button>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+
+            <p class="tagline">
+                SMART DOCUMENT MANAGEMENT
+            </p>
+
+            <h1>
+                Your Documents.<br>
+                Powered by AI.
+            </h1>
+
+            <p class="hero-description">
+                Upload, organize, summarize and understand
+                your documents with secure AI technology.
+            </p>
+
+            <!-- Document Upload Section -->
+            
+<div class="upload-section">
+
+    <input
+        type="file"
+        id="documentInput"
+        accept=".pdf,application/pdf"
+        hidden
+    >
+
+    <button
+        class="upload-btn"
+        id="getStartedBtn"
+        type="button"
+    >
+        Select PDF Document
+    </button>
+
+    <p id="fileName">No document selected</p>
+
+    <div class="document-card" id="documentCard" hidden>
+
+        <div class="document-icon">PDF</div>
+
+        <div class="document-details">
+            <h3 id="documentTitle">Document Name</h3>
+            <p id="documentSize">File size</p>
+            <p id="documentType">File type</p>
+        </div>
+
+        <button
+            class="remove-btn"
+            id="removeBtn"
+            type="button"
+        >
+            Remove
+        </button>
+
+    </div>
+
+</div>
+
+
+        </section>
+
+
+        <!-- Features Section -->
+        <section class="features" id="features">
+
+            <h2>What You Can Do</h2>
+
+            <div class="feature-container">
+
+                <div class="feature-card">
+                    <h3>Secure Upload</h3>
+                    <p>
+                        Upload and store your documents securely.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>AI Summarization</h3>
+                    <p>
+                        Generate summaries from long documents.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Smart Search</h3>
+                    <p>
+                        Find important information inside documents.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Ask AI</h3>
+                    <p>
+                        Ask questions and get answers from your files.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- About Section -->
+        <section class="about" id="about">
+
+            <h2>About Our Platform</h2>
+
+            <p>
+                A secure document intelligence platform
+                combining cloud technology and artificial intelligence.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+        <p>Secure AI Document Platform | 2026</p>
+    </footer>
+
+
+    <!-- JavaScript Connection -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+
+
