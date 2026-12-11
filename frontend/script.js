@@ -61,9 +61,9 @@ documentInput.addEventListener("change", () => {
     documentSize.textContent =
         "Size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB";
     documentType.textContent = "Type: " + file.type;
-
-    documentCard.style.display = "flex";
-    uploadBtn.style.display = "inline-block";
+documentCard.hidden = false;
+documentCard.style.display = "flex";
+uploadBtn.style.display = "inline-block";
 });
 
 // Upload PDF to backend

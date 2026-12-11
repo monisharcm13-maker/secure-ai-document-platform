@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
+const Document = require("./models/Document");
 const path = require("path");
 const connectDB = require("./db");
 
@@ -45,26 +46,41 @@ app.get("/api", (req, res) => {
 });
 
 // PDF upload API
+
+// PDF upload API
 app.post(
     "/api/documents/upload",
     upload.single("document"),
-    (req, res) => {
-        if (!req.file) {
-            return res.status(400).json({
-                message: "Please select a PDF document."
+    async (req, res) => {
+        try {
+            if (!req.file) {
+                return res.status(400).json({
+                    message: "Please select a PDF document."
+                });
+            }
+
+            // Save PDF information in MongoDB
+            const newDocument = await Document.create({
+                fileName: req.file.originalname,
+                fileSize: req.file.size,
+                fileType: req.file.mimetype
+            });
+
+            res.status(201).json({
+                message: "PDF uploaded and details saved successfully!",
+                document: newDocument
+            });
+
+        } catch (error) {
+            console.error("Document upload error:", error);
+
+            res.status(500).json({
+                message: "Failed to save document information."
             });
         }
-
-        res.status(200).json({
-            message: "PDF received successfully by the backend!",
-            document: {
-                name: req.file.originalname,
-                size: req.file.size,
-                type: req.file.mimetype
-            }
-        });
     }
 );
+
 
 // Error handling
 app.use((error, req, res, next) => {
