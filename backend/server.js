@@ -6,7 +6,14 @@ const Document = require("./models/Document");
 const path = require("path");
 const connectDB = require("./db");
 const s3 = require("./s3");
-const { HeadBucketCommand } = require("@aws-sdk/client-s3");
+const {
+    HeadBucketCommand,
+    PutObjectCommand,
+    DeleteObjectCommand
+} = require("@aws-sdk/client-s3");
+
+const crypto = require("crypto");
+
 
 const app = express();
 const PORT = 5000;
@@ -78,6 +85,8 @@ app.post(
     "/api/documents/upload",
     upload.single("document"),
     async (req, res) => {
+        let s3Key;
+
         try {
             if (!req.file) {
                 return res.status(400).json({
@@ -85,27 +94,57 @@ app.post(
                 });
             }
 
-            // Save PDF information in MongoDB
+            // Generate a unique S3 file key
+            const safeFileName = path
+                .basename(req.file.originalname)
+                .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+            s3Key = `documents/${crypto.randomUUID()}-${safeFileName}`;
+
+            // Upload the actual PDF to AWS S3
+            await s3.send(new PutObjectCommand({
+                Bucket: process.env.AWS_S3_BUCKET,
+                Key: s3Key,
+                Body: req.file.buffer,
+                ContentType: req.file.mimetype,
+                ServerSideEncryption: "AES256"
+            }));
+
+            // Save PDF details and S3 key in MongoDB
             const newDocument = await Document.create({
                 fileName: req.file.originalname,
                 fileSize: req.file.size,
-                fileType: req.file.mimetype
+                fileType: req.file.mimetype,
+                s3Key: s3Key
             });
 
             res.status(201).json({
-                message: "PDF uploaded and details saved successfully!",
+                message: "PDF uploaded to AWS S3 and details saved successfully!",
                 document: newDocument
             });
 
         } catch (error) {
             console.error("Document upload error:", error);
 
+            // Delete S3 file if MongoDB saving fails
+            if (s3Key) {
+                try {
+                    await s3.send(new DeleteObjectCommand({
+                        Bucket: process.env.AWS_S3_BUCKET,
+                        Key: s3Key
+                    }));
+                } catch (deleteError) {
+                    console.error("S3 cleanup failed:", deleteError);
+                }
+            }
+
             res.status(500).json({
-                message: "Failed to save document information."
+                message: "PDF upload failed. Please try again."
             });
         }
     }
 );
+
 
 app.get("/api/test-s3", async (req, res) => {
     try {

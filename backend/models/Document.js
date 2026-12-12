@@ -14,6 +14,10 @@ const documentSchema = new mongoose.Schema({
         type: String,
         default: "application/pdf"
     },
+    s3Key: {
+        type: String,
+        required: true
+    },
     uploadDate: {
         type: Date,
         default: Date.now
@@ -23,3 +27,4 @@ const documentSchema = new mongoose.Schema({
 const Document = mongoose.model("Document", documentSchema);
 
 module.exports = Document;
+
