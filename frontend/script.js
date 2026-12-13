@@ -98,6 +98,7 @@ uploadBtn.addEventListener("click", async () => {
 
         alert(result.message);
         uploadBtn.textContent = "Uploaded Successfully!";
+        await loadDocuments();
     } catch (error) {
         alert("Upload failed: " + error.message);
         uploadBtn.textContent = "Upload to Server";
@@ -112,3 +113,135 @@ removeBtn.addEventListener("click", () => {
     documentCard.style.display = "none";
     uploadBtn.style.display = "none";
 });
+
+
+// Store all uploaded documents
+let allDocuments = [];
+
+// Display documents on dashboard
+
+function displayDocuments(documents) {
+
+    const documentsList = document.getElementById("documentsList");
+
+    documentsList.innerHTML = "";
+
+    if (documents.length === 0) {
+        documentsList.textContent = "No matching documents found.";
+        return;
+    }
+
+    documents.forEach((doc) => {
+
+        const card = document.createElement("div");
+        card.className = "uploaded-document-card";
+
+        const name = document.createElement("h3");
+        name.textContent = doc.fileName;
+
+        const size = document.createElement("p");
+        size.textContent =
+            "Size: " + (doc.fileSize / (1024 * 1024)).toFixed(2) + " MB";
+
+        const type = document.createElement("p");
+        type.textContent = "Type: " + doc.fileType;
+
+        const date = document.createElement("p");
+        date.textContent =
+            "Uploaded: " + new Date(doc.uploadDate).toLocaleString();
+
+        // Create Delete button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-document-btn";
+
+        deleteBtn.addEventListener("click", async () => {
+
+            const confirmDelete = confirm(
+                "Are you sure you want to delete " + doc.fileName + "?"
+            );
+
+            if (!confirmDelete) return;
+
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = "Deleting...";
+
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/api/documents/${doc._id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message);
+                }
+
+                alert(result.message);
+
+                await loadDocuments();
+
+            } catch (error) {
+                alert("Deletion failed: " + error.message);
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = "Delete";
+            }
+        });
+
+        card.append(name, size, type, date, deleteBtn);
+        documentsList.appendChild(card);
+    });
+}
+
+// Fetch documents from backend
+async function loadDocuments() {
+
+    const documentsList = document.getElementById("documentsList");
+
+    documentsList.textContent = "Loading your documents...";
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/documents"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        allDocuments = result.documents;
+
+        displayDocuments(allDocuments);
+
+    } catch (error) {
+
+        console.error("Dashboard error:", error);
+
+        documentsList.textContent =
+            "Unable to load documents. Please try again.";
+    }
+}
+
+// Search documents by filename
+const documentSearch = document.getElementById("documentSearch");
+
+documentSearch.addEventListener("input", () => {
+
+    const searchText = documentSearch.value.toLowerCase().trim();
+
+    const filteredDocuments = allDocuments.filter((doc) =>
+        doc.fileName.toLowerCase().includes(searchText)
+    );
+
+    displayDocuments(filteredDocuments);
+});
+
+// Load documents when webpage opens
+loadDocuments();
+
+          

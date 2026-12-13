@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
+const mongoose = require("mongoose");
 const Document = require("./models/Document");
 const path = require("path");
 const connectDB = require("./db");
@@ -11,18 +12,20 @@ const {
     PutObjectCommand,
     DeleteObjectCommand
 } = require("@aws-sdk/client-s3");
-
 const crypto = require("crypto");
-
 
 const app = express();
 const PORT = 5000;
 
 // Middleware
 app.use(cors());
-app.use(express.json());
 
-// Connect frontend folder
+app.use((req, res, next) => {
+    console.log("INCOMING REQUEST:", req.method, req.url);
+    next();
+});
+
+// Serve frontend files
 app.use(express.static(path.join(__dirname, "../frontend")));
 
 // Temporary file storage in memory
@@ -53,9 +56,70 @@ app.get("/api", (req, res) => {
     });
 });
 
-// PDF upload API
+// Get all uploaded documents
+app.get("/api/documents", async (req, res) => {
+    try {
+        const documents = await Document.find()
+            .sort({ uploadDate: -1 });
 
+        res.status(200).json({
+            message: "Documents retrieved successfully!",
+            documents: documents
+        });
 
+    } catch (error) {
+        console.error("Fetch documents error:", error);
+
+        res.status(500).json({
+            message: "Failed to retrieve documents."
+        });
+    }
+});
+
+// Delete document from AWS S3 and MongoDB
+app.delete("/api/documents/:id", async (req, res) => {
+    try {
+        // Validate MongoDB document ID
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: "Invalid document ID."
+            });
+        }
+
+        // Find document in MongoDB
+        const document = await Document.findById(req.params.id);
+
+        if (!document) {
+            return res.status(404).json({
+                message: "Document not found."
+            });
+        }
+
+        // Delete PDF from AWS S3
+        if (document.s3Key) {
+            await s3.send(new DeleteObjectCommand({
+                Bucket: process.env.AWS_S3_BUCKET,
+                Key: document.s3Key
+            }));
+        }
+
+        // Delete document details from MongoDB
+        await Document.findByIdAndDelete(req.params.id);
+
+        res.status(200).json({
+            message: "Document deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Document deletion error:", error);
+
+        res.status(500).json({
+            message: "Failed to delete document."
+        });
+    }
+});
+
+// Test AWS S3 connection
 app.get("/api/test-s3", async (req, res) => {
     try {
         await s3.send(new HeadBucketCommand({
@@ -80,7 +144,7 @@ app.get("/api/test-s3", async (req, res) => {
     }
 });
 
-
+// PDF upload API
 app.post(
     "/api/documents/upload",
     upload.single("document"),
@@ -101,7 +165,7 @@ app.post(
 
             s3Key = `documents/${crypto.randomUUID()}-${safeFileName}`;
 
-            // Upload the actual PDF to AWS S3
+            // Upload PDF to AWS S3
             await s3.send(new PutObjectCommand({
                 Bucket: process.env.AWS_S3_BUCKET,
                 Key: s3Key,
@@ -110,7 +174,7 @@ app.post(
                 ServerSideEncryption: "AES256"
             }));
 
-            // Save PDF details and S3 key in MongoDB
+            // Save document details in MongoDB
             const newDocument = await Document.create({
                 fileName: req.file.originalname,
                 fileSize: req.file.size,
@@ -126,7 +190,7 @@ app.post(
         } catch (error) {
             console.error("Document upload error:", error);
 
-            // Delete S3 file if MongoDB saving fails
+            // Clean up S3 file if MongoDB saving fails
             if (s3Key) {
                 try {
                     await s3.send(new DeleteObjectCommand({
@@ -145,30 +209,12 @@ app.post(
     }
 );
 
-
-app.get("/api/test-s3", async (req, res) => {
-    try {
-        const data = await s3.send(new ListBucketsCommand({}));
-
-        res.json({
-            message: "AWS S3 connected successfully!",
-            buckets: data.Buckets.map(bucket => bucket.Name)
-        });
-
-    } catch (error) {
-        console.error("S3 connection error:", error.message);
-        res.status(500).json({
-            message: "S3 connection failed",
-            error: error.message
-        });
-    }
-});
-
-
-// Error handling
+// Error handling middleware (keep this last)
 app.use((error, req, res, next) => {
-    if (error instanceof multer.MulterError &&
-        error.code === "LIMIT_FILE_SIZE") {
+    if (
+        error instanceof multer.MulterError &&
+        error.code === "LIMIT_FILE_SIZE"
+    ) {
         return res.status(400).json({
             message: "File size must be less than 10 MB."
         });
@@ -179,6 +225,7 @@ app.use((error, req, res, next) => {
     });
 });
 
+// Connect MongoDB
 connectDB();
 
 // Start server

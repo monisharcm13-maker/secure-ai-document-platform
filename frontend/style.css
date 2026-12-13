@@ -284,3 +284,150 @@ footer {
     }
 }
 
+/* =========================
+   UPLOADED DOCUMENTS DASHBOARD
+========================= */
+
+.documents-dashboard {
+    max-width: 1100px;
+    margin: 60px auto 20px;
+    padding: 35px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+}
+
+.documents-dashboard h2 {
+    font-size: 28px;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.dashboard-description {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 25px;
+}
+
+/* Document cards layout */
+#documentsList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    text-align: left;
+}
+
+/* Individual document card */
+.uploaded-document-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.uploaded-document-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.uploaded-document-card h3 {
+    color: #2563eb;
+    font-size: 17px;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.uploaded-document-card p {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* Mobile responsive dashboard */
+@media (max-width: 768px) {
+
+    .documents-dashboard {
+        margin: 35px 15px;
+        padding: 22px;
+    }
+
+    #documentsList {
+        grid-template-columns: 1fr;
+    }
+
+    .documents-dashboard h2 {
+        font-size: 23px;
+    }
+}
+
+
+/* =========================
+   DOCUMENT SEARCH BAR
+========================= */
+
+.document-search {
+    width: 100%;
+    margin: 25px 0;
+}
+
+#documentSearch {
+    width: 100%;
+    max-width: 550px;
+    display: block;
+    margin: 0 auto;
+    padding: 15px 18px;
+
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #1e293b;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#documentSearch:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+#documentSearch::placeholder {
+    color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    #documentSearch {
+        max-width: 100%;
+    }
+}
+
+/* =========================
+   DELETE DOCUMENT BUTTON
+========================= */
+
+.delete-document-btn {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 18px;
+    transition: 0.2s ease;
+}
+
+.delete-document-btn:hover {
+    background-color: #dc2626;
+    color: white;
+}
+
+.delete-document-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
