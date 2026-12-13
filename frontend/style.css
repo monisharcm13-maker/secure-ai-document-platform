@@ -455,3 +455,67 @@ footer {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+
+/* Authentication Section */
+
+.auth-section {
+    max-width: 450px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.auth-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.auth-card h2 {
+    margin-bottom: 10px;
+    color: #222;
+}
+
+.auth-card p {
+    margin-bottom: 20px;
+    color: #666;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-card input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.auth-card button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #4f46e5;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.auth-card button:hover {
+    background: #3730a3;
+}
+
+.auth-card a {
+    color: #4f46e5;
+    text-decoration: none;
+}
+
+#authMessage {
+    margin-top: 15px;
+    text-align: center;
+}

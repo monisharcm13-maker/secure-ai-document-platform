@@ -1,5 +1,8 @@
+require("dotenv").config();
 
 const express = require("express");
+const authRoutes = require("./routes/authRoutes");
+const authMiddleware = require("./middleware/authMiddleware");
 const cors = require("cors");
 const multer = require("multer");
 const mongoose = require("mongoose");
@@ -22,6 +25,10 @@ const PORT = 5000;
 
 // Middleware
 app.use(cors());
+app.use(express.json());
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
 
 app.use((req, res, next) => {
     console.log("INCOMING REQUEST:", req.method, req.url);
@@ -60,10 +67,11 @@ app.get("/api", (req, res) => {
 });
 
 // Get all uploaded documents
-app.get("/api/documents", async (req, res) => {
+app.get("/api/documents", authMiddleware, async (req, res) => {
     try {
-        const documents = await Document.find()
-            .sort({ uploadDate: -1 });
+        const documents = await Document.find({
+    userId: req.userId
+}).sort({ uploadDate: -1 });
 
         res.status(200).json({
             message: "Documents retrieved successfully!",
@@ -79,8 +87,8 @@ app.get("/api/documents", async (req, res) => {
     }
 });
 
-// Delete document from AWS S3 and MongoDB
-app.delete("/api/documents/:id", async (req, res) => {
+// Delete document from AWS S3 and MongoDapp.
+app.delete("/api/documents/:id", authMiddleware, async (req, res) => {
     try {
         // Validate MongoDB document ID
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
@@ -90,7 +98,10 @@ app.delete("/api/documents/:id", async (req, res) => {
         }
 
         // Find document in MongoDB
-        const document = await Document.findById(req.params.id);
+        const document = await Document.findOne({
+    _id: req.params.id,
+    userId: req.userId
+});
 
         if (!document) {
             return res.status(404).json({
@@ -107,7 +118,7 @@ app.delete("/api/documents/:id", async (req, res) => {
         }
 
         // Delete document details from MongoDB
-        await Document.findByIdAndDelete(req.params.id);
+        await document.deleteOne();
 
         res.status(200).json({
             message: "Document deleted successfully!"
@@ -123,7 +134,7 @@ app.delete("/api/documents/:id", async (req, res) => {
 });
 
 // Generate secure temporary download URL
-app.get("/api/documents/:id/download", async (req, res) => {
+app.get("/api/documents/:id/download", authMiddleware, async (req, res) => {
     try {
         // Validate MongoDB document ID
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
@@ -133,7 +144,10 @@ app.get("/api/documents/:id/download", async (req, res) => {
         }
 
         // Find document in MongoDB
-        const document = await Document.findById(req.params.id);
+        const document = await Document.findOne({
+    _id: req.params.id,
+    userId: req.userId
+});
 
         if (!document) {
             return res.status(404).json({
@@ -201,6 +215,7 @@ app.get("/api/test-s3", async (req, res) => {
 // PDF upload API
 app.post(
     "/api/documents/upload",
+    authMiddleware,
     upload.single("document"),
     async (req, res) => {
         let s3Key;
@@ -230,6 +245,7 @@ app.post(
 
             // Save document details in MongoDB
             const newDocument = await Document.create({
+                userId: req.userId,
                 fileName: req.file.originalname,
                 fileSize: req.file.size,
                 fileType: req.file.mimetype,
