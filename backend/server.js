@@ -10,8 +10,11 @@ const s3 = require("./s3");
 const {
     HeadBucketCommand,
     PutObjectCommand,
-    DeleteObjectCommand
+    DeleteObjectCommand,
+    GetObjectCommand
 } = require("@aws-sdk/client-s3");
+
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const crypto = require("crypto");
 
 const app = express();
@@ -115,6 +118,57 @@ app.delete("/api/documents/:id", async (req, res) => {
 
         res.status(500).json({
             message: "Failed to delete document."
+        });
+    }
+});
+
+// Generate secure temporary download URL
+app.get("/api/documents/:id/download", async (req, res) => {
+    try {
+        // Validate MongoDB document ID
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: "Invalid document ID."
+            });
+        }
+
+        // Find document in MongoDB
+        const document = await Document.findById(req.params.id);
+
+        if (!document) {
+            return res.status(404).json({
+                message: "Document not found."
+            });
+        }
+
+        // Check whether S3 key exists
+        if (!document.s3Key) {
+            return res.status(404).json({
+                message: "Document file is not available in AWS S3."
+            });
+        }
+
+        // Create S3 download request
+        const command = new GetObjectCommand({
+            Bucket: process.env.AWS_S3_BUCKET,
+            Key: document.s3Key
+        });
+
+        // Generate URL valid for 5 minutes
+        const downloadUrl = await getSignedUrl(s3, command, {
+            expiresIn: 300
+        });
+
+        res.status(200).json({
+            message: "Secure download link generated successfully!",
+            downloadUrl: downloadUrl
+        });
+
+    } catch (error) {
+        console.error("Document download error:", error);
+
+        res.status(500).json({
+            message: "Failed to generate download link."
         });
     }
 });

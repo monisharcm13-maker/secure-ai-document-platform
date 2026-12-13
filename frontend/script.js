@@ -150,6 +150,37 @@ function displayDocuments(documents) {
         date.textContent =
             "Uploaded: " + new Date(doc.uploadDate).toLocaleString();
 
+            // Create Download button
+const downloadBtn = document.createElement("button");
+downloadBtn.textContent = "Download";
+downloadBtn.className = "download-document-btn";
+
+downloadBtn.addEventListener("click", async () => {
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = "Preparing...";
+
+    try {
+        const response = await fetch(
+            `http://localhost:5000/api/documents/${doc._id}/download`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        // Open the temporary AWS S3 download URL
+        window.location.href = result.downloadUrl;
+
+    } catch (error) {
+        alert("Download failed: " + error.message);
+    } finally {
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = "Download";
+    }
+});
+
         // Create Delete button
         const deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
@@ -191,7 +222,7 @@ function displayDocuments(documents) {
             }
         });
 
-        card.append(name, size, type, date, deleteBtn);
+        card.append(name, size, type, date, downloadBtn, deleteBtn);
         documentsList.appendChild(card);
     });
 }
