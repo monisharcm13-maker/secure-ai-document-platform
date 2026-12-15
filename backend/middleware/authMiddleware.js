@@ -2,7 +2,6 @@
 const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
-    console.log("AUTH MIDDLEWARE EXECUTED:", req.method, req.originalUrl);
     try {
         // Get token from Authorization header
         const authHeader = req.headers.authorization;

@@ -1,6 +1,8 @@
 require("dotenv").config();
 
 const express = require("express");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
 const authRoutes = require("./routes/authRoutes");
 const authMiddleware = require("./middleware/authMiddleware");
 const cors = require("cors");
@@ -23,9 +25,33 @@ const crypto = require("crypto");
 const app = express();
 const PORT = 5000;
 
+// API rate limiter
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        message: "Too many requests. Please try again later."
+    }
+});
+
 // Middleware
-app.use(cors());
+// Security middleware
+app.use(helmet());
+
+// CORS configuration
+app.use(cors({
+    origin: "http://127.0.0.1:5500",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+// Parse JSON requests
 app.use(express.json());
+
+// Apply rate limiting to API routes
+app.use("/api", apiLimiter);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);

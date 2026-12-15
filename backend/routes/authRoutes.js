@@ -19,11 +19,14 @@ router.post("/register", async (req, res) => {
         }
 
         // Check password length
-        if (password.length < 8) {
-            return res.status(400).json({
-                message: "Password must be at least 8 characters."
-            });
-        }
+      // Validate password strength
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+if (!passwordRegex.test(password)) {
+    return res.status(400).json({
+        message: "Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character."
+    });
+}
 
         // Check if user already exists
         const existingUser = await User.findOne({
@@ -86,17 +89,17 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        // Compare password
-        const isPasswordValid = await bcrypt.compare(
-            password,
-            user.password
-        );
+      // Compare password
+const isPasswordValid = await bcrypt.compare(
+    password,
+    user.password
+);
 
-        if (!isPasswordValid) {
-            return res.status(401).json({
-                message: "Invalid email or password."
-            });
-        }
+if (!isPasswordValid) {
+    return res.status(401).json({
+        message: "Invalid email or password."
+    });
+}
 
         // Generate JWT token
         const token = jwt.sign(
