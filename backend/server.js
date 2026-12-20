@@ -8,6 +8,7 @@ const authMiddleware = require("./middleware/authMiddleware");
 const cors = require("cors");
 const multer = require("multer");
 const mongoose = require("mongoose");
+const { PDFParse } = require("pdf-parse");
 const Document = require("./models/Document");
 const path = require("path");
 const connectDB = require("./db");
@@ -270,40 +271,61 @@ app.post(
             }));
 
             // Save document details in MongoDB
-            const newDocument = await Document.create({
-                userId: req.userId,
-                fileName: req.file.originalname,
-                fileSize: req.file.size,
-                fileType: req.file.mimetype,
-                s3Key: s3Key
-            });
+           
+// Extract text from uploaded PDF
+const parser = new PDFParse({
+    data: req.file.buffer
+});
 
-            res.status(201).json({
-                message: "PDF uploaded to AWS S3 and details saved successfully!",
-                document: newDocument
-            });
+let extractedText = "";
 
-        } catch (error) {
-            console.error("Document upload error:", error);
+try {
+    const result = await parser.getText();
+    extractedText = result.text;
 
-            // Clean up S3 file if MongoDB saving fails
-            if (s3Key) {
-                try {
-                    await s3.send(new DeleteObjectCommand({
-                        Bucket: process.env.AWS_S3_BUCKET,
-                        Key: s3Key
-                    }));
-                } catch (deleteError) {
-                    console.error("S3 cleanup failed:", deleteError);
-                }
-            }
+    console.log("PDF text extracted successfully!");
+    console.log("Extracted text length:", extractedText.length);
 
-            res.status(500).json({
-                message: "PDF upload failed. Please try again."
-            });
+} finally {
+    await parser.destroy();
+}
+
+// Save document details and extracted text in MongoDB
+const newDocument = await Document.create({
+    userId: req.userId,
+    fileName: req.file.originalname,
+    fileSize: req.file.size,
+    fileType: req.file.mimetype,
+    s3Key: s3Key,
+    extractedText: extractedText
+});
+
+res.status(201).json({
+    message: "PDF uploaded and text extracted successfully!",
+    document: newDocument
+});
+
+} catch (error) {
+    console.error("Document upload error:", error);
+
+    if (s3Key) {
+        try {
+            await s3.send(new DeleteObjectCommand({
+                Bucket: process.env.AWS_S3_BUCKET,
+                Key: s3Key
+            }));
+        } catch (deleteError) {
+            console.error("S3 cleanup failed:", deleteError);
         }
     }
+
+    res.status(500).json({
+        message: "PDF upload failed. Please try again."
+    });
+}
+}
 );
+
 
 // Error handling middleware (keep this last)
 app.use((error, req, res, next) => {
