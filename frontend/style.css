@@ -519,3 +519,37 @@ footer {
     margin-top: 15px;
     text-align: center;
 }
+
+
+/* AI Document Summary */
+.document-summary {
+    margin-top: 15px;
+    padding: 18px;
+    background-color: #f0f7ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    color: #1e293b;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* AI Summarize Button */
+.summarize-document-btn {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 10px 5px;
+}
+
+.summarize-document-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.summarize-document-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

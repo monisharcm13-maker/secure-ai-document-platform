@@ -33,6 +33,11 @@ const documentSchema = new mongoose.Schema({
         default: ""
     },
 
+    summary: {
+    type: String,
+    default: ""
+},
+
     uploadDate: {
         type: Date,
         default: Date.now

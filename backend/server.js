@@ -265,6 +265,72 @@ app.get("/api/ai/test", async (req, res) => {
     }
 });
 
+
+// Generate AI document summary
+app.post("/api/documents/:id/summarize", authMiddleware, async (req, res) => {
+    try {
+        // Validate MongoDB document ID
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: "Invalid document ID."
+            });
+        }
+
+        // Find document belonging to logged-in user
+        const document = await Document.findOne({
+            _id: req.params.id,
+            userId: req.userId
+        });
+
+        if (!document) {
+            return res.status(404).json({
+                message: "Document not found."
+            });
+        }
+
+        // Check whether PDF text is available
+        if (!document.extractedText || !document.extractedText.trim()) {
+            return res.status(400).json({
+                message: "No extracted text available for summarization."
+            });
+        }
+
+        // Ask Gemini to summarize the document
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: `Summarize the following document in simple English.
+Include the main topic, important points, and conclusion.
+
+Document:
+${document.extractedText}`
+        });
+
+        const summary = response.text;
+
+        if (!summary) {
+            return res.status(502).json({
+                message: "Gemini did not return a summary."
+            });
+        }
+
+        // Save summary in MongoDB
+        document.summary = summary;
+        await document.save();
+
+        res.status(200).json({
+            message: "Document summarized successfully!",
+            summary: summary
+        });
+
+    } catch (error) {
+        console.error("Document summarization error:", error);
+
+        res.status(500).json({
+            message: "Failed to generate document summary."
+        });
+    }
+});
+
 // PDF upload API
 app.post(
     "/api/documents/upload",

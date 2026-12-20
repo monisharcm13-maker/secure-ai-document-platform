@@ -387,6 +387,69 @@ function displayDocuments(documents) {
         // Download button
         const downloadBtn = document.createElement("button");
 
+// AI Summarize button
+
+// AI Summarize button
+const summarizeBtn = document.createElement("button");
+
+summarizeBtn.textContent = doc.summary
+    ? "Regenerate Summary"
+    : "AI Summarize";
+
+summarizeBtn.className = "summarize-document-btn";
+
+summarizeBtn.addEventListener("click", async () => {
+    summarizeBtn.disabled = true;
+    summarizeBtn.textContent = "Generating Summary...";
+
+    try {
+        const response = await fetch(
+            `${API_URL}/documents/${doc._id}/summarize`,
+            {
+                method: "POST",
+                headers: getAuthHeaders()
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        // Update saved summary in frontend
+        doc.summary = result.summary;
+
+        summaryContainer.textContent = result.summary;
+        summaryContainer.style.display = "block";
+
+    } catch (error) {
+        alert("Summarization failed: " + error.message);
+
+    } finally {
+        summarizeBtn.disabled = false;
+
+        summarizeBtn.textContent = doc.summary
+            ? "Regenerate Summary"
+            : "AI Summarize";
+    }
+});
+
+
+
+// Summary display area
+const summaryContainer = document.createElement("div");
+
+summaryContainer.className = "document-summary";
+
+if (doc.summary) {
+    summaryContainer.textContent = doc.summary;
+    summaryContainer.style.display = "block";
+} else {
+    summaryContainer.style.display = "none";
+}
+
+
         downloadBtn.textContent = "Download";
         downloadBtn.className = "download-document-btn";
 
@@ -462,7 +525,16 @@ function displayDocuments(documents) {
             }
         });
 
-        card.append(name, size, type, date, downloadBtn, deleteBtn);
+       card.append(
+    name,
+    size,
+    type,
+    date,
+    downloadBtn,
+    summarizeBtn,
+    summaryContainer,
+    deleteBtn
+);
 
         documentsList.appendChild(card);
     });
