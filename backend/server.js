@@ -13,6 +13,8 @@ const Document = require("./models/Document");
 const path = require("path");
 const connectDB = require("./db");
 const s3 = require("./s3");
+const ai = require("./gemini");
+
 const {
     HeadBucketCommand,
     PutObjectCommand,
@@ -58,7 +60,7 @@ app.use("/api", apiLimiter);
 app.use("/api/auth", authRoutes);
 
 app.use((req, res, next) => {
-    console.log("INCOMING REQUEST:", req.method, req.url);
+     console.log("REQUEST RECEIVED:", req.method, req.url);
     next();
 });
 
@@ -235,6 +237,30 @@ app.get("/api/test-s3", async (req, res) => {
             errorMessage: error.message,
             statusCode: error.$metadata?.httpStatusCode,
             requestId: error.$metadata?.requestId
+        });
+    }
+});
+
+
+// Test Gemini API
+app.get("/api/ai/test", async (req, res) => {
+    try {
+        const response = await ai.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+            contents: "Explain artificial intelligence in two simple sentences."
+        });
+
+        res.json({
+            message: "Gemini API connected successfully!",
+            result: response.text
+        });
+
+    } catch (error) {
+        console.error("Gemini API error:", error);
+
+        res.status(500).json({
+            message: "Gemini API test failed.",
+            error: error.message
         });
     }
 });
