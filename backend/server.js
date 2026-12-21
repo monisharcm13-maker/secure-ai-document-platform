@@ -4,6 +4,7 @@ const express = require("express");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const authRoutes = require("./routes/authRoutes");
+const chatRoutes = require("./routes/chatRoutes");
 const authMiddleware = require("./middleware/authMiddleware");
 const cors = require("cors");
 const multer = require("multer");
@@ -58,11 +59,9 @@ app.use("/api", apiLimiter);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
-
-app.use((req, res, next) => {
-     console.log("REQUEST RECEIVED:", req.method, req.url);
+app.use("/api/chat", (req, res, next) => {
     next();
-});
+}, chatRoutes);
 
 // Serve frontend files
 app.use(express.static(path.join(__dirname, "../frontend")));

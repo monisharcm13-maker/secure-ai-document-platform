@@ -388,8 +388,6 @@ function displayDocuments(documents) {
         const downloadBtn = document.createElement("button");
 
 // AI Summarize button
-
-// AI Summarize button
 const summarizeBtn = document.createElement("button");
 
 summarizeBtn.textContent = doc.summary
@@ -482,6 +480,75 @@ if (doc.summary) {
             }
         });
 
+
+// Chat with PDF interface
+const chatSection = document.createElement("div");
+chatSection.className = "pdf-chat-section";
+
+const chatTitle = document.createElement("h3");
+chatTitle.textContent = "Chat with this PDF";
+
+const chatMessages = document.createElement("div");
+chatMessages.className = "pdf-chat-messages";
+
+const chatInput = document.createElement("input");
+chatInput.type = "text";
+chatInput.placeholder = "Ask a question about this PDF...";
+
+const chatBtn = document.createElement("button");
+chatBtn.textContent = "Send";
+chatBtn.className = "pdf-chat-button";
+
+chatBtn.addEventListener("click", async () => {
+    const message = chatInput.value.trim();
+
+    if (!message) {
+        alert("Please enter a question.");
+        return;
+    }
+
+    chatBtn.disabled = true;
+    chatBtn.textContent = "Thinking...";
+
+   try {
+    const response = await fetch(
+        `${API_URL}/chat/${doc._id}/chat`,
+        {
+            method: "POST",
+            headers: {
+                ...getAuthHeaders(),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message);
+    }
+
+        const question = document.createElement("p");
+        question.textContent = "You: " + message;
+
+        const answer = document.createElement("p");
+        answer.textContent = "AI: " + result.answer;
+
+        chatMessages.appendChild(question);
+        chatMessages.appendChild(answer);
+
+        chatInput.value = "";
+
+    } catch (error) {
+        alert("Chat failed: " + error.message);
+
+    } finally {
+        chatBtn.disabled = false;
+        chatBtn.textContent = "Send";
+    }
+});
+
         // Delete button
         const deleteBtn = document.createElement("button");
 
@@ -536,6 +603,13 @@ if (doc.summary) {
     deleteBtn
 );
 
+// Add Chat with PDF elements
+chatSection.appendChild(chatTitle);
+chatSection.appendChild(chatMessages);
+chatSection.appendChild(chatInput);
+chatSection.appendChild(chatBtn);
+
+card.appendChild(chatSection);
         documentsList.appendChild(card);
     });
 }
