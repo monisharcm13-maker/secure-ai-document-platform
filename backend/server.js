@@ -162,20 +162,20 @@ app.delete("/api/documents/:id", authMiddleware, async (req, res) => {
 });
 
 // Generate secure temporary download URL
+
+// Download PDF directly from AWS S3
 app.get("/api/documents/:id/download", authMiddleware, async (req, res) => {
     try {
-        // Validate MongoDB document ID
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(400).json({
                 message: "Invalid document ID."
             });
         }
 
-        // Find document in MongoDB
         const document = await Document.findOne({
-    _id: req.params.id,
-    userId: req.userId
-});
+            _id: req.params.id,
+            userId: req.userId
+        });
 
         if (!document) {
             return res.status(404).json({
@@ -183,37 +183,43 @@ app.get("/api/documents/:id/download", authMiddleware, async (req, res) => {
             });
         }
 
-        // Check whether S3 key exists
         if (!document.s3Key) {
             return res.status(404).json({
                 message: "Document file is not available in AWS S3."
             });
         }
 
-        // Create S3 download request
         const command = new GetObjectCommand({
             Bucket: process.env.AWS_S3_BUCKET,
             Key: document.s3Key
         });
 
-        // Generate URL valid for 5 minutes
-        const downloadUrl = await getSignedUrl(s3, command, {
-            expiresIn: 300
-        });
+        const s3Response = await s3.send(command);
 
-        res.status(200).json({
-            message: "Secure download link generated successfully!",
-            downloadUrl: downloadUrl
-        });
+        res.setHeader("Content-Type", "application/pdf");
+
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${document.fileName.replace(/["\\]/g, "_")}"`
+        );
+
+        if (s3Response.ContentLength !== undefined) {
+            res.setHeader("Content-Length", s3Response.ContentLength);
+        }
+
+        s3Response.Body.pipe(res);
 
     } catch (error) {
         console.error("Document download error:", error);
 
-        res.status(500).json({
-            message: "Failed to generate download link."
-        });
+        if (!res.headersSent) {
+            res.status(500).json({
+                message: "Failed to download document."
+            });
+        }
     }
 });
+
 
 // Test AWS S3 connection
 app.get("/api/test-s3", async (req, res) => {

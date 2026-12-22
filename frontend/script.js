@@ -451,34 +451,48 @@ if (doc.summary) {
         downloadBtn.textContent = "Download";
         downloadBtn.className = "download-document-btn";
 
-        downloadBtn.addEventListener("click", async () => {
-            downloadBtn.disabled = true;
-            downloadBtn.textContent = "Preparing...";
 
-            try {
-                const response = await fetch(
-                    `${API_URL}/documents/${doc._id}/download`,
-                    {
-                        headers: getAuthHeaders()
-                    }
-                );
+downloadBtn.addEventListener("click", async () => {
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = "Downloading...";
 
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.message);
-                }
-
-                window.location.href = result.downloadUrl;
-
-            } catch (error) {
-                alert("Download failed: " + error.message);
-
-            } finally {
-                downloadBtn.disabled = false;
-                downloadBtn.textContent = "Download";
+    try {
+        const response = await fetch(
+            `${API_URL}/documents/${doc._id}/download`,
+            {
+                headers: getAuthHeaders()
             }
-        });
+        );
+
+        if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.message || "Download failed.");
+        }
+
+        const blob = await response.blob();
+
+        const url = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = doc.fileName;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        window.URL.revokeObjectURL(url);
+
+    } catch (error) {
+        alert("Download failed: " + error.message);
+
+    } finally {
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = "Download";
+    }
+});
+
+       
 
 
 // Chat with PDF interface
