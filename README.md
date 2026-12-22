@@ -1,28 +1,35 @@
-# Secure AI Document Intelligence Platform
 
-**DocuMind AI** is a web-based platform for securely uploading, storing, and managing PDF documents using cloud technologies.
+# DocuMind AI – Secure AI Document Intelligence Platform
 
-## Project Overview
+DocuMind AI is a secure, cloud-based document intelligence platform that allows users to upload, store, manage, summarize, and interact with PDF documents using AI.
 
-The platform allows users to create accounts, authenticate securely, and manage their PDF documents through a responsive web interface.
+The platform combines AWS cloud storage, MongoDB, JWT authentication, and Google's Gemini AI to provide secure document management and AI-powered document understanding.
 
-Uploaded PDF files are stored in AWS S3, while document metadata is maintained in MongoDB.
+## Features
 
-## Implemented Features
-
-- Responsive frontend using HTML, CSS, and JavaScript.
-- PDF file selection and validation.
-- Maximum upload size of 10 MB.
-- Backend REST APIs using Node.js and Express.js.
-- PDF upload handling using Multer.
-- AWS S3 integration for document storage.
-- MongoDB integration for document metadata.
+### User Authentication
 - User registration and login.
+- Password hashing using bcrypt.
 - JWT-based authentication.
-- Protected document APIs.
-- Display and search uploaded documents.
-- Document download using temporary S3 pre-signed URLs.
-- Document deletion from AWS S3 and MongoDB.
+- Protected APIs and user-specific document access.
+
+### Document Management
+- Upload PDF documents.
+- PDF file type validation.
+- Maximum upload size of 10 MB.
+- Store documents securely in AWS S3.
+- Store document metadata in MongoDB.
+- View and manage uploaded documents.
+- Download PDFs directly.
+- Delete documents from AWS S3 and MongoDB.
+
+### AI-Powered Document Intelligence
+- Extract text from uploaded PDF documents.
+- Generate AI-powered document summaries.
+- Regenerate summaries when required.
+- Chat with uploaded PDF documents.
+- Ask questions and receive answers based on document content.
+- Save generated summaries for later access.
 
 ## Technology Stack
 
@@ -32,39 +39,63 @@ Uploaded PDF files are stored in AWS S3, while document metadata is maintained i
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | Cloud Storage | AWS S3 |
-| Authentication | JSON Web Tokens (JWT) |
-| File Handling | Multer |
-| API | REST API |
+| AI Integration | Google Gemini API |
+| Authentication | JWT, bcrypt |
+| PDF Processing | pdf-parse |
+| File Upload | Multer |
+| Security | Helmet, Express Rate Limit |
 | Version Control | Git, GitHub |
 
-## Architecture
+## System Architecture
 
-1. Users interact with the frontend.
-2. The frontend sends authenticated requests to the Express backend.
-3. The backend validates requests and user authentication.
-4. PDF files are stored in AWS S3.
-5. Document metadata and ownership information are stored in MongoDB.
-6. Users can view, search, download, and delete their documents.
+1. Users interact with the frontend dashboard.
+2. The frontend communicates with the backend through REST APIs.
+3. Express middleware validates authentication and requests.
+4. Uploaded PDF files are validated and stored in AWS S3.
+5. Document metadata and extracted text are stored in MongoDB.
+6. The PDF processing module extracts document text.
+7. Gemini AI generates summaries and answers questions using the extracted document content.
+8. Authenticated users can download, delete, summarize, and chat with their own documents.
 
 ## Project Structure
 
 ```text
 Secure-AI-Document-Platform/
+│
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   └── script.js
+│
 ├── backend/
 │   ├── models/
+│   │   ├── User.js
+│   │   └── Document.js
+│   │
 │   ├── middleware/
+│   │   └── authMiddleware.js
+│   │
 │   ├── routes/
+│   │   ├── authRoutes.js
+│   │   └── chatRoutes.js
+│   │
 │   ├── server.js
+│   ├── gemini.js
 │   └── package.json
+│
 ├── .gitignore
 └── README.md
 ```
 
 ## Getting Started
+
+### Prerequisites
+
+- Node.js and npm
+- MongoDB Atlas account or MongoDB instance
+- AWS account with an S3 bucket
+- Google Gemini API key
+- Visual Studio Code
 
 ### 1. Clone the repository
 
@@ -72,7 +103,7 @@ Secure-AI-Document-Platform/
 git clone https://github.com/monisharcm13-maker/secure-ai-document-platform.git
 ```
 
-### 2. Navigate to the backend directory
+### 2. Navigate to the backend
 
 ```bash
 cd secure-ai-document-platform/backend
@@ -86,9 +117,18 @@ npm install
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the backend directory and configure the required MongoDB, AWS S3, and JWT settings.
+Create a `.env` file inside the backend directory.
 
-Do not upload your `.env` file or credentials to GitHub.
+Configure the required values used by the application:
+
+- MongoDB connection string
+- AWS region
+- AWS S3 bucket name
+- AWS access credentials
+- JWT secret
+- Gemini API key
+
+Never commit your `.env` file or expose API credentials publicly.
 
 ### 5. Start the backend server
 
@@ -96,23 +136,44 @@ Do not upload your `.env` file or credentials to GitHub.
 node server.js
 ```
 
-### 6. Open the frontend
+The backend runs at:
 
-Run the frontend using the VS Code Live Server extension.
+```text
+http://localhost:5000
+```
 
-## Planned Enhancements
+### 6. Launch the frontend
 
-- AI-powered PDF text extraction.
-- Document summarization.
-- Question answering from uploaded documents.
-- Docker-based deployment.
-- CI/CD automation.
-- Cloud deployment.
+Open the project in Visual Studio Code and launch `frontend/index.html` using the Live Server extension.
+
+## Security Implementation
+
+- JWT authentication for protected endpoints.
+- Password hashing with bcrypt.
+- User ownership verification for document operations.
+- PDF file type and extension validation.
+- 10 MB upload size restriction.
+- AWS S3 server-side encryption using AES-256.
+- Environment variables for sensitive credentials.
+- Helmet security headers.
+- API rate limiting.
+
+## Future Enhancements
+
+- Docker containerization.
+- CI/CD pipeline automation.
+- Production cloud deployment.
+- Advanced document search and retrieval.
+- Support for additional document formats.
 
 ## Project Status
 
-The project is under active development. Core document management, cloud storage, database integration, and authentication features have been implemented. AI-powered document intelligence and deployment enhancements are planned.
+**Core project implementation completed.**
+
+The application supports authenticated PDF management, AWS S3 cloud storage, MongoDB integration, PDF text extraction, Gemini-powered summarization, and AI-based document question answering.
 
 ## Author
 
-Developed as a learning and portfolio project.
+Developed as a B.Tech portfolio project to explore Full-Stack Development, Cloud Computing, Cloud Security, and AI Engineering.
+
+GitHub: https://github.com/monisharcm13-maker
