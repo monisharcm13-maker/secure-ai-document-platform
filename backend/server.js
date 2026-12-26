@@ -27,7 +27,7 @@ const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const crypto = require("crypto");
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 // API rate limiter
 const apiLimiter = rateLimit({
@@ -45,8 +45,14 @@ const apiLimiter = rateLimit({
 app.use(helmet());
 
 // CORS configuration
+// CORS configuration
+const allowedOrigins = [
+    "http://127.0.0.1:5500",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: "http://127.0.0.1:5500",
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -444,6 +450,6 @@ app.use((error, req, res, next) => {
 connectDB();
 
 // Start server
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
 });
